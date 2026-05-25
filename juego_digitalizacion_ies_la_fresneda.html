@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juego de Digitalización</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 10px;
+      color: #38bdf8;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #e2e8f0;
+    }
+
+    p {
+      margin-bottom: 15px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .difficulty {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+      transform: scale(1.05);
+    }
+
+    #quiz {
+      display: none;
+    }
+
+    .question {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .progress {
+      width: 100%;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      height: 20px;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.3s;
+    }
+
+    #result {
+      display: none;
+      text-align: center;
+    }
+
+    .score {
+      font-size: 2rem;
+      margin: 20px 0;
+      color: #facc15;
+    }
+
+    @media (max-width: 600px) {
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="home">
+  <h1>IES LA FRESNEDA</h1>
+  <h2>Digitalización – Educación Secundaria</h2>
+
+  <p id="date"></p>
+
+  <p>
+    Este juego pone a prueba tus conocimientos sobre herramientas digitales,
+    programación, ciberseguridad e inteligencia artificial mediante preguntas
+    interactivas.
+  </p>
+
+  <div class="difficulty">
+    <button onclick="startGame('easy')">12 - 14 años</button>
+    <button onclick="startGame('medium')">14 - 16 años</button>
+    <button onclick="startGame('hard')">16 - 18 años</button>
+  </div>
+</div>
+
+<div class="container" id="quiz">
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="question" id="question"></div>
+
+  <div class="answers" id="answers"></div>
+</div>
+
+<div class="container" id="result">
+  <h1>Juego terminado</h1>
+  <div class="score" id="scoreText"></div>
+  <p id="message"></p>
+  <button onclick="location.reload()">Volver a jugar</button>
+</div>
+
+<script>
+  const dateElement = document.getElementById('date');
+  const today = new Date();
+  dateElement.textContent = 'Fecha: ' + today.toLocaleDateString();
+
+  const questions = {
+    easy: [
+      {
+        question: '¿Qué sistema operativo usa la mayoría de móviles Samsung?',
+        answers: ['Android', 'Windows', 'Linux', 'iOS'],
+        correct: 0
+      },
+      {
+        question: '¿Qué herramienta sirve para hacer diseños gráficos?',
+        answers: ['Canva', 'Excel', 'Word', 'Teams'],
+        correct: 0
+      },
+      {
+        question: '¿Qué aplicación sirve para videollamadas y clases online?',
+        answers: ['Teams', 'Paint', 'Spotify', 'Chrome'],
+        correct: 0
+      },
+      {
+        question: '¿Qué significa IA?',
+        answers: ['Internet Avanzado', 'Inteligencia Artificial', 'Información Actual', 'Imagen Automática'],
+        correct: 1
+      }
+    ],
+
+    medium: [
+      {
+        question: '¿Qué lenguaje se usa para crear páginas web?',
+        answers: ['HTML', 'Excel', 'Windows', 'Teams'],
+        correct: 0
+      },
+      {
+        question: '¿Qué es la nube digital?',
+        answers: ['Un videojuego', 'Un almacenamiento online', 'Un sistema operativo', 'Un antivirus'],
+        correct: 1
+      },
+      {
+        question: '¿Qué herramienta sirve para crear formularios?',
+        answers: ['Forms', 'Word', 'Tinkercad', 'Canva'],
+        correct: 0
+      },
+      {
+        question: '¿Qué programa se usa para hojas de cálculo?',
+        answers: ['Excel', 'Word', 'Teams', 'Moodle'],
+        correct: 0
+      }
+    ],
+
+    hard: [
+      {
+        question: '¿Qué es la ciberseguridad?',
+        answers: [
+          'Proteger sistemas y datos digitales',
+          'Diseñar videojuegos',
+          'Editar vídeos',
+          'Crear redes sociales'
+        ],
+        correct: 0
+      },
+      {
+        question: '¿Qué plataforma educativa usan muchos institutos?',
+        answers: ['Moodle', 'Netflix', 'TikTok', 'Instagram'],
+        correct: 0
+      },
+      {
+        question: '¿Qué herramienta permite diseñar modelos 3D?',
+        answers: ['Tinkercad', 'Word', 'Forms', 'Excel'],
+        correct: 0
+      },
+      {
+        question: '¿Qué empresa desarrolla Microsoft 365?',
+        answers: ['Microsoft', 'Google', 'Apple', 'Sony'],
+        correct: 0
+      }
+    ]
+  };
+
+  let currentQuestions = [];
+  let currentQuestion = 0;
+  let score = 0;
+
+  function startGame(level) {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+
+    currentQuestions = questions[level];
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const q = currentQuestions[currentQuestion];
+
+    document.getElementById('question').textContent = q.question;
+
+    const answersDiv = document.getElementById('answers');
+    answersDiv.innerHTML = '';
+
+    q.answers.forEach((answer, index) => {
+      const btn = document.createElement('button');
+      btn.textContent = answer;
+      btn.onclick = () => checkAnswer(index);
+      answersDiv.appendChild(btn);
+    });
+
+    updateProgress();
+  }
+
+  function checkAnswer(index) {
+    if (index === currentQuestions[currentQuestion].correct) {
+      score++;
+    }
+
+    currentQuestion++;
+
+    if (currentQuestion < currentQuestions.length) {
+      showQuestion();
+    } else {
+      endGame();
+    }
+  }
+
+  function updateProgress() {
+    const progress = ((currentQuestion) / currentQuestions.length) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+  }
+
+  function endGame() {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+
+    document.getElementById('scoreText').textContent =
+      'Tu puntuación: ' + score + ' / ' + currentQuestions.length;
+
+    let message = '';
+
+    if (score === currentQuestions.length) {
+      message = '¡Increíble! Dominas la digitalización 🚀';
+    } else if (score >= currentQuestions.length / 2) {
+      message = 'Muy bien, tienes buenos conocimientos tecnológicos 💻';
+    } else {
+      message = 'Sigue practicando para mejorar tus habilidades digitales 🔥';
+    }
+
+    document.getElementById('message').textContent = message;
+  }
+</script>
+
+</body>
+</html>
